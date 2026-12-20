@@ -1,0 +1,35 @@
+# LÖVE / Lua
+*.luac
+*.love
+.luarocks/
+luarocks/
+love-build/
+
+# Build output
+build/
+dist/
+out/
+release/
+*.apk
+*.aab
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local game data and secrets
+.local/
+data/
+logs/
+*.log
+.env
+.env.*
+!.env.example

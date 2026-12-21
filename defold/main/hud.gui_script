@@ -138,11 +138,17 @@ function init(self)
         set_text(s.theme_label, ({ "THEME: NEON", "THEME: OCEAN", "THEME: COSMIC" })[s.theme_index])
     end, COLORS.button)
 
-    self.launch_label = add_button(self, "launch", panel_x, height * 0.22, panel_width * 0.82, 50, "LAUNCH (COMING SOON)", function(s)
-        set_text(s.status, "Minecraft downloading and launching are still in development.")
+    self.launch_label = add_button(self, "install_guide", panel_x, height * 0.22, panel_width * 0.82, 50, "OPEN INSTALL GUIDE", function(s)
+        local url = "https://github.com/JamesJohnJoe/LuaCraft-Launcher/blob/main/installer/README.md"
+        if s.selected_edition == "BEDROCK" then
+            url = "https://www.minecraft.net/download"
+        end
+        if not sys.open_url(url) then
+            set_text(s.status, "Open the LuaCraft installer guide from the GitHub repository.")
+        end
     end, COLORS.accent)
 
-    self.status = make_text(panel_x, height * 0.12, "Prototype: game installation and launching are not ready yet.", 0.64, COLORS.muted)
+    self.status = make_text(panel_x, height * 0.12, "Java installer available for Windows. Bedrock uses official installation channels.", 0.64, COLORS.muted)
     refresh(self)
 end
 

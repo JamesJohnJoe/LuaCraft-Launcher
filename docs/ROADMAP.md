@@ -19,6 +19,7 @@ This roadmap distinguishes planned work from working features.
 
 ## Phase 2 — Java Edition
 - [ ] Java version catalogue, release/snapshot/historical metadata and aliases.
+- [ ] Windows vanilla Java installer: game client, libraries, assets, natives, and optional Mojang Java runtime (implementation committed; Windows testing still required).
 - [ ] JVM discovery and runtime provisioning with platform/architecture selection.
 - [ ] LWJGL/JNA and native dependency resolver.
 - [ ] Minecraft version installation and launch on desktop platforms.

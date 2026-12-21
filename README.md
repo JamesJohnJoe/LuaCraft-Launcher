@@ -2,7 +2,16 @@
 
 A cross-platform, Lua-driven launcher project for managing **Minecraft Java Edition** and **Minecraft Bedrock Edition** as separate environments.
 
-> **Project status: early prototype / scaffolding.** The repository currently contains a small LÖVE (Lua) UI prototype and architecture notes. It does **not** yet download or launch Minecraft, install mod loaders, execute Java mods, run Bedrock, access the Bedrock Marketplace, or convert arbitrary Java mods and Bedrock add-ons.
+> **Project status: early prototype.** The recommended 3D Lua interface is now in `defold/` and uses the Defold engine. The old `launcher/` directory is a legacy LÖVE 2D prototype. The repository does **not** yet download or launch Minecraft, install mod loaders, execute Java mods, run Bedrock, access the Bedrock Marketplace, or convert arbitrary Java mods and Bedrock add-ons.
+
+## Start the 3D Lua prototype on Windows
+
+1. Install the **Defold Editor** from https://defold.com/download/.
+2. Open Defold and choose **Open Project**.
+3. Select `defold/game.project` from this repository.
+4. Build and run the project from the editor.
+
+See [the Defold project guide](defold/README.md) for controls and details. The 3D prototype includes a block-built avatar, a 3D scene, mouse/touch orbit camera, and a clickable Java/Bedrock launcher HUD.
 
 ## Project goals
 
@@ -17,43 +26,34 @@ A cross-platform, Lua-driven launcher project for managing **Minecraft Java Edit
 - Add built-in shader presets, user-installed shader packs, and renderer-specific settings.
 - Provide performance profiles and an in-game/launcher language selector, including playful easter-egg translations.
 
-## Current repository layout
+## Repository layout
 
 ```
 .
 ├── README.md
 ├── LICENSE
-├── .gitignore
 ├── CONTRIBUTING.md
-├── docs/
-│   ├── ARCHITECTURE.md
-│   └── ROADMAP.md
-├── launcher/
-│   ├── conf.lua
-│   ├── main.lua
-│   ├── core/
-│   │   ├── catalog.lua
-│   │   ├── mod_scanner.lua
-│   │   └── translations.lua
-│   └── ui/
-│       └── theme.lua
-├── java/
-│   └── README.md
-├── bedrock/
-│   └── README.md
-└── platforms/
-    └── README.md
+├── defold/                 # Recommended 3D Lua project
+│   ├── game.project
+│   ├── main/               # 3D scene, camera controller, HUD
+│   ├── assets/models/      # Reusable 3D block model
+│   └── input/
+├── launcher/               # Older 2D LÖVE prototype
+├── java/                   # Java Edition subsystem notes
+├── bedrock/                # Bedrock Edition subsystem notes
+├── platforms/               # Platform packaging plan
+└── docs/
+    ├── ARCHITECTURE.md
+    └── ROADMAP.md
 ```
 
-## Run the current UI prototype
+## Prototype controls
 
-Install [LÖVE](https://love2d.org/) for your operating system, then run the launcher directory:
-
-```sh
-love launcher
-```
-
-The prototype has Java / Bedrock tabs, a theme, and language selection. Its version entries are illustrative UI data only; they are not a live version manifest or download catalogue.
+- Drag the left mouse button to orbit the 3D showcase.
+- Press **R** to reset the camera.
+- Use the HUD to select Java or Bedrock mode.
+- Cycle English, Filipino, Pirate, and Villager language labels.
+- Cycle the accent theme.
 
 ## Important compatibility boundaries
 
@@ -63,4 +63,4 @@ The prototype has Java / Bedrock tabs, a theme, and language selection. Its vers
 - **Marketplace:** Official sign-in, entitlement checks, purchases, downloads, and DRM must use Microsoft/Minecraft-supported mechanisms. This project will not bypass them.
 - **Shaders:** Shader support depends on the edition, renderer, GPU, and platform. A single shader pack is not universally compatible with Java and Bedrock.
 
-See [Architecture](docs/ARCHITECTURE.md) and [Roadmap](docs/ROADMAP.md) before implementing runtime features.
+The 3D screen is a LuaCraft launcher showcase, **not a reimplementation of Minecraft's renderer or gameplay in Lua**. The real Java game still requires the JVM. See [Architecture](docs/ARCHITECTURE.md) and [Roadmap](docs/ROADMAP.md) before implementing runtime features.

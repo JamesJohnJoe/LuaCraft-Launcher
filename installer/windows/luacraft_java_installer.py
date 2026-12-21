@@ -14,6 +14,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
+RUNTIME_INDEX_URL = "https://piston-meta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json"
 ASSET_BASE = "https://resources.download.minecraft.net"
 USER_AGENT = "LuaCraftLauncher/0.1"
 WORKERS = 8
@@ -172,7 +173,90 @@ def extract_native(archive_path, destination, excludes):
                 shutil.copyfileobj(source, output)
 
 
-def install(version_id, root):
+
+def install_mojang_runtime(component, root):
+    """Install the selected version's Mojang-managed Java runtime for Windows."""
+    machine = platform.machine().lower()
+    if machine in ("arm64", "aarch64"):
+        platform_key = "windows-arm64"
+    elif machine in ("amd64", "x86_64"):
+        platform_key = "windows-x64"
+    else:
+        platform_key = "windows-x86"
+
+    print("Looking up Mojang Java runtime " + component + " for " + platform_key + "...")
+    index = get_json(RUNTIME_INDEX_URL)
+    candidates = index.get(platform_key, {}).get(component, [])
+    if not candidates:
+        print("No matching runtime is available in Mojang's runtime index.")
+        return None
+
+    selected = sorted(
+        candidates,
+        key=lambda item: item.get("version", {}).get("released", ""),
+        reverse=True,
+    )[0]
+    manifest_info = selected.get("manifest", {})
+    runtime_manifest = get_json(
+        manifest_info["url"], manifest_info.get("sha1")
+    )
+    runtime_name = selected.get("version", {}).get("name", "current")
+    runtime_root = root / "runtimes" / component / runtime_name
+
+    tasks = []
+    directories = []
+    links = []
+    executables = []
+    for relative, item in runtime_manifest.get("files", {}).items():
+        destination = safe_path(runtime_root, relative)
+        item_type = item.get("type")
+        if item_type == "directory":
+            directories.append(destination)
+        elif item_type == "link":
+            links.append((destination, item.get("target", "")))
+        elif item_type == "file":
+            raw = item.get("downloads", {}).get("raw")
+            if not raw or not raw.get("url"):
+                raise RuntimeError("Runtime file has no download URL: " + relative)
+            tasks.append((raw["url"], destination, raw.get("sha1"), raw.get("size")))
+            if item.get("executable"):
+                executables.append(destination)
+
+    for directory in directories:
+        directory.mkdir(parents=True, exist_ok=True)
+
+    download_many(tasks, "Mojang Java runtime")
+
+    for destination, target_name in links:
+        if not target_name:
+            continue
+        target = safe_path(runtime_root, target_name)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists() or destination.is_symlink():
+            continue
+        try:
+            os.symlink(target, destination, target_is_directory=target.is_dir())
+        except OSError:
+            if target.is_file():
+                shutil.copy2(target, destination)
+            elif target.is_dir():
+                shutil.copytree(target, destination, dirs_exist_ok=True)
+
+    for executable in executables:
+        if executable.exists():
+            try:
+                executable.chmod(executable.stat().st_mode | 0o111)
+            except OSError:
+                pass
+
+    java_exe = runtime_root / "bin" / "java.exe"
+    if not java_exe.is_file():
+        raise RuntimeError("Mojang runtime was downloaded but bin/java.exe is missing.")
+    print("Installed Mojang Java runtime to " + str(runtime_root))
+    return str(java_exe)
+
+
+def install(version_id, root, install_runtime=True):
     print("Fetching Mojang version manifest...")
     manifest = get_json(MANIFEST_URL)
     entry = next((item for item in manifest.get("versions", []) if item.get("id") == version_id), None)
@@ -254,6 +338,16 @@ def install(version_id, root):
     with json_path.open("w", encoding="utf-8") as handle:
         json.dump(metadata, handle, indent=2, ensure_ascii=False)
 
+    java_component = metadata.get("javaVersion", {}).get("component")
+    java_major = metadata.get("javaVersion", {}).get("majorVersion")
+    java_runtime = None
+    if install_runtime and java_component:
+        try:
+            java_runtime = install_mojang_runtime(java_component, root)
+        except Exception as error:
+            print("WARNING: Could not install the matching Java runtime: " + str(error))
+            print("The Minecraft game files are installed; configure a compatible Java runtime separately.")
+
     record = {
         "edition": "java",
         "version": version_id,
@@ -262,7 +356,8 @@ def install(version_id, root):
         "installRoot": str(root),
         "clientJar": str(client_path),
         "versionJson": str(json_path),
-        "requiredJavaMajor": metadata.get("javaVersion", {}).get("majorVersion"),
+        "requiredJavaMajor": java_major,
+        "javaRuntime": java_runtime,
         "installer": "LuaCraft Windows Java installer",
     }
     with (version_dir / "luacraft-install.json").open("w", encoding="utf-8") as handle:
@@ -293,6 +388,7 @@ def main():
     root.mkdir(parents=True, exist_ok=True)
 
     include_snapshots = input("Include snapshots in the version list? (y/N): ").strip().lower() == "y"
+    install_runtime = input("Install the matching Mojang Java runtime when available? (Y/n): ").strip().lower() != "n"
     try:
         print("\nLoading available versions from Mojang...")
         manifest = get_json(MANIFEST_URL)
@@ -309,7 +405,7 @@ def main():
         if not selected:
             print("No version selected.")
             return 0
-        install(selected, root)
+        install(selected, root, install_runtime=install_runtime)
         return 0
     except KeyboardInterrupt:
         print("\nCancelled.")

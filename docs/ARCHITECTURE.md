@@ -1,11 +1,15 @@
 # Architecture
 
+## 3D Lua launcher layer
+
+The recommended interface prototype lives in `defold/` and uses Defold: a Lua-scripted engine with native 3D models, cameras, GUI overlays, and platform build tooling. The old `launcher/` LÖVE project is retained as an earlier 2D interface experiment.
+
+The 3D layer is for the launcher experience: block-built avatar, showcase environment, orbit camera, and UI. It does not replace Minecraft's Java or Bedrock runtime.
+
 ## High-level design
 
-LuaCraft is a launcher and profile manager, not a rewrite of Minecraft itself.
-
 ```text
-Lua UI and workflow layer
+Defold 3D Lua launcher UI
         |
         +-- Java profile manager ---- Java version / loader adapters
         |                                  |
@@ -39,7 +43,7 @@ Java Edition and Java mods require a compatible JVM and Minecraft's Java runtime
 5. Build a dependency/conflict report before launch.
 6. Start the correct JVM process and capture logs.
 
-The current prototype does none of these steps yet. Each must be implemented and tested separately.
+The current 3D prototype does none of these steps yet. Each must be implemented and tested separately.
 
 ## Bedrock boundary
 
@@ -61,3 +65,11 @@ The Marketplace panel is an integration point, not a substitute store. Use offic
 ## Platform adapters
 
 Use platform-specific adapters for file locations, process spawning, notifications, secure storage, JVM availability, and packaging. Android, Windows, macOS, and Linux differ substantially; a shared Lua UI does not make all native capabilities identical.
+
+## Official engine references
+
+- Defold: https://defold.com/
+- Lua scripting: https://defold.com/manuals/lua/
+- 3D models: https://defold.com/manuals/model/
+- Cameras: https://defold.com/manuals/camera/
+- GUI: https://defold.com/manuals/gui/

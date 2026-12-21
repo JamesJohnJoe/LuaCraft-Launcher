@@ -22,3 +22,8 @@ key_trigger {
   input: KEY_D
   action: "right"
 }
+
+touch_trigger {
+  input: TOUCH_MULTI
+  action: "touch"
+}

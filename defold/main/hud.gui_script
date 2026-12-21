@@ -1,0 +1,159 @@
+local COLORS = {
+    background = vmath.vector4(0.025, 0.045, 0.075, 0.88),
+    panel = vmath.vector4(0.055, 0.085, 0.12, 0.94),
+    button = vmath.vector4(0.10, 0.18, 0.24, 1),
+    accent = vmath.vector4(0.18, 0.82, 0.55, 1),
+    accent_blue = vmath.vector4(0.18, 0.62, 0.95, 1),
+    text = vmath.vector4(0.92, 0.97, 1, 1),
+    muted = vmath.vector4(0.60, 0.70, 0.78, 1),
+}
+
+local LANGUAGE_NAMES = { "English", "Filipino", "Pirate", "Villager" }
+local LANGUAGE_COPY = {
+    English = {
+        subtitle = "A 3D Lua-powered launcher prototype",
+        java = "JAVA EDITION",
+        bedrock = "BEDROCK EDITION",
+        launch = "LAUNCH (COMING SOON)",
+        status = "Prototype: game installation and launching are not ready yet.",
+        versions = "Version profiles are kept separate by edition.",
+    },
+    Filipino = {
+        subtitle = "Isang 3D launcher prototype na pinapagana ng Lua",
+        java = "JAVA EDITION",
+        bedrock = "BEDROCK EDITION",
+        launch = "ILUNSAD (PAPARATING)",
+        status = "Prototype pa lang: hindi pa handa ang pag-install at paglunsad.",
+        versions = "Magkahiwalay ang mga version profile ng bawat edition.",
+    },
+    Pirate = {
+        subtitle = "A 3D Lua-powered launcher, arrr!",
+        java = "JAVA EDITION, MATEY",
+        bedrock = "BEDROCK EDITION, MATEY",
+        launch = "SET SAIL (SOON)",
+        status = "The game launcher be under construction, captain!",
+        versions = "Each edition keeps its own treasure chest of versions.",
+    },
+    Villager = {
+        subtitle = "Hrmm! A 3D Lua launcher! Hrrm!",
+        java = "HRMM JAVA",
+        bedrock = "HRMM BEDROCK",
+        launch = "HRMM! (SOON)",
+        status = "Hrmm! Game launching is not ready yet!",
+        versions = "Hrmm! Separate version chests!",
+    },
+}
+
+local function make_box(x, y, width, height, color)
+    local node = gui.new_box_node(vmath.vector3(x, y, 0), vmath.vector3(width, height, 0))
+    gui.set_color(node, color)
+    return node
+end
+
+local function make_text(x, y, value, scale, color)
+    local node = gui.new_text_node(vmath.vector3(x, y, 0), value)
+    gui.set_font(node, "default")
+    gui.set_scale(node, vmath.vector3(scale, scale, 1))
+    gui.set_color(node, color or COLORS.text)
+    return node
+end
+
+local function set_text(node, value)
+    gui.set_text(node, value)
+end
+
+local function current_copy(self)
+    return LANGUAGE_COPY[LANGUAGE_NAMES[self.language_index]] or LANGUAGE_COPY.English
+end
+
+local function refresh(self)
+    local copy = current_copy(self)
+    set_text(self.subtitle, copy.subtitle)
+    set_text(self.java_label, copy.java)
+    set_text(self.bedrock_label, copy.bedrock)
+    set_text(self.launch_label, copy.launch)
+    set_text(self.status, copy.status)
+    set_text(self.versions, copy.versions)
+    set_text(self.language_label, "LANGUAGE: " .. LANGUAGE_NAMES[self.language_index])
+    set_text(self.edition, self.selected_edition .. " MODE SELECTED")
+end
+
+local function add_button(self, id, x, y, w, h, label, callback, color)
+    local box = make_box(x, y, w, h, color or COLORS.button)
+    local text = make_text(x, y, label, 0.90, COLORS.text)
+    self.buttons[#self.buttons + 1] = {
+        id = id,
+        box = box,
+        callback = callback,
+    }
+    return text
+end
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+
+    local width = gui.get_width()
+    local height = gui.get_height()
+    local panel_x = width * 0.77
+    local panel_width = width * 0.39
+
+    self.buttons = {}
+    self.language_index = 1
+    self.theme_index = 1
+    self.selected_edition = "JAVA"
+
+    -- Soft HUD panels floating above the 3D world.
+    make_box(width * 0.5, height - 34, width, 68, COLORS.background)
+    make_box(panel_x, height * 0.49, panel_width, height * 0.78, COLORS.panel)
+
+    self.title = make_text(width * 0.18, height - 34, "LUACRAFT", 1.55, COLORS.accent)
+    self.subtitle = make_text(width * 0.29, height - 70, "A 3D Lua-powered launcher prototype", 0.82, COLORS.muted)
+
+    make_text(width * 0.22, height * 0.73, "BUILD YOUR JAVA + BEDROCK LIBRARY", 0.90, COLORS.text)
+    make_text(width * 0.22, height * 0.68, "Drag the mouse to orbit the 3D showcase.", 0.76, COLORS.muted)
+    make_text(width * 0.22, height * 0.63, "The block character is a visual preview.", 0.76, COLORS.muted)
+
+    self.edition = make_text(panel_x, height * 0.81, "JAVA MODE SELECTED", 0.90, COLORS.accent)
+    self.java_label = add_button(self, "java", panel_x, height * 0.72, panel_width * 0.82, 52, "JAVA EDITION", function(s)
+        s.selected_edition = "JAVA"
+        refresh(s)
+    end, COLORS.accent_blue)
+
+    self.bedrock_label = add_button(self, "bedrock", panel_x, height * 0.63, panel_width * 0.82, 52, "BEDROCK EDITION", function(s)
+        s.selected_edition = "BEDROCK"
+        refresh(s)
+    end, COLORS.button)
+
+    self.versions = make_text(panel_x, height * 0.53, "Version profiles are kept separate by edition.", 0.68, COLORS.muted)
+
+    self.language_label = add_button(self, "language", panel_x, height * 0.42, panel_width * 0.82, 44, "LANGUAGE: English", function(s)
+        s.language_index = (s.language_index % #LANGUAGE_NAMES) + 1
+        refresh(s)
+    end, COLORS.button)
+
+    self.theme_label = add_button(self, "theme", panel_x, height * 0.33, panel_width * 0.82, 44, "THEME: NEON", function(s)
+        s.theme_index = (s.theme_index % 3) + 1
+        local colors = { COLORS.accent, COLORS.accent_blue, vmath.vector4(0.80, 0.55, 1, 1) }
+        gui.set_color(s.title, colors[s.theme_index])
+        set_text(s.theme_label, ({ "THEME: NEON", "THEME: OCEAN", "THEME: COSMIC" })[s.theme_index])
+    end, COLORS.button)
+
+    self.launch_label = add_button(self, "launch", panel_x, height * 0.22, panel_width * 0.82, 50, "LAUNCH (COMING SOON)", function(s)
+        set_text(s.status, "Minecraft downloading and launching are still in development.")
+    end, COLORS.accent)
+
+    self.status = make_text(panel_x, height * 0.12, "Prototype: game installation and launching are not ready yet.", 0.64, COLORS.muted)
+    refresh(self)
+end
+
+function on_input(self, action_id, action)
+    if action_id == hash("touch") and action.pressed then
+        for _, button in ipairs(self.buttons) do
+            if gui.pick_node(button.box, action.x, action.y) then
+                button.callback(self)
+                return true
+            end
+        end
+    end
+    return false
+end

@@ -4,10 +4,11 @@ This roadmap distinguishes planned work from working features.
 
 ## Phase 0 — Repository and UI prototype
 - [x] Create public repository and initial structure.
-- [x] Add a LÖVE-based Lua UI prototype.
+- [x] Add a legacy LÖVE-based Lua 2D UI prototype.
+- [x] Add a Defold 3D Lua showcase with block avatar, orbit camera, and Java/Bedrock HUD (visual prototype only).
 - [x] Show Java and Bedrock as separate sections.
 - [x] Add starter language and theme selection.
-- [ ] Add automated Lua syntax and UI smoke tests.
+- [ ] Add automated Lua syntax, Defold build, and UI interaction tests.
 
 ## Phase 1 — Reliable launcher foundations
 - [ ] Persistent, isolated Java and Bedrock profile stores.

@@ -1,0 +1,56 @@
+-- LuaCraft 3D showcase controller.
+-- Mouse-drag to orbit the camera. Press R to reset the view.
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+
+    self.yaw = 0
+    self.pitch = -0.16
+    self.dragging = false
+    self.drag_speed = 0.006
+
+    -- Blocky avatar colors.
+    go.set("/ground#block", "tint", vmath.vector4(0.13, 0.28, 0.22, 1))
+    go.set("/player_body#block", "tint", vmath.vector4(0.13, 0.72, 0.88, 1))
+    go.set("/player_head#block", "tint", vmath.vector4(0.96, 0.72, 0.48, 1))
+    go.set("/player_left_arm#block", "tint", vmath.vector4(0.12, 0.55, 0.78, 1))
+    go.set("/player_right_arm#block", "tint", vmath.vector4(0.12, 0.55, 0.78, 1))
+    go.set("/player_left_leg#block", "tint", vmath.vector4(0.18, 0.24, 0.38, 1))
+    go.set("/player_right_leg#block", "tint", vmath.vector4(0.18, 0.24, 0.38, 1))
+
+    -- Floating showcase blocks.
+    go.set("/block_a#block", "tint", vmath.vector4(0.22, 0.78, 0.48, 1))
+    go.set("/block_b#block", "tint", vmath.vector4(0.20, 0.58, 0.92, 1))
+    go.set("/block_c#block", "tint", vmath.vector4(0.95, 0.62, 0.26, 1))
+
+    go.animate("/block_a", "euler.y", go.PLAYBACK_LOOP_FORWARD, 360, go.EASING_LINEAR, 14)
+    go.animate("/block_b", "euler.y", go.PLAYBACK_LOOP_FORWARD, -360, go.EASING_LINEAR, 18)
+    go.animate("/block_c", "euler.x", go.PLAYBACK_LOOP_FORWARD, 360, go.EASING_LINEAR, 11)
+end
+
+function update(self, dt)
+    local yaw_rotation = vmath.quat_rotation_y(self.yaw)
+    local pitch_rotation = vmath.quat_rotation_x(self.pitch)
+    go.set_rotation(yaw_rotation * pitch_rotation)
+end
+
+function on_input(self, action_id, action)
+    if action_id == hash("touch") then
+        if action.pressed then
+            self.dragging = true
+        elseif action.released then
+            self.dragging = false
+        end
+        return
+    end
+
+    -- Pointer motion is delivered with a nil action id.
+    if action_id == nil and self.dragging then
+        self.yaw = self.yaw - (action.dx or 0) * self.drag_speed
+        self.pitch = self.pitch + (action.dy or 0) * self.drag_speed
+        self.pitch = math.max(-0.85, math.min(0.20, self.pitch))
+    elseif action_id == hash("reset_camera") and action.pressed then
+        self.yaw = 0
+        self.pitch = -0.16
+    end
+end

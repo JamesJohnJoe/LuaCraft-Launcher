@@ -11,7 +11,19 @@ A cross-platform, Lua-driven launcher project for managing **Minecraft Java Edit
 3. Select defold/game.project from this repository.
 4. Build and run the project from the editor.
 
-The 3D prototype includes a block-built avatar, 3D scene, orbit camera, Java/Bedrock HUD, language selector, and theme selector. It is only the launcher interface; it does not yet download or start Minecraft.
+The 3D prototype includes a block-built avatar, 3D scene, orbit camera, Java/Bedrock HUD, language selector, and theme selector. It is the launcher interface; the first Windows Java game-file installer is now available under installer/windows/.
+
+## Install Minecraft Java Edition on Windows
+
+The repository includes a Windows-first vanilla Java Edition installer.
+
+1. Download and extract this repository ZIP.
+2. Install Python 3.10 or newer from https://www.python.org/downloads/windows/ if needed.
+3. Double-click `installer/windows/Install-LuaCraft-Java.bat`.
+4. Choose a Java Edition version from Mojang's live version list.
+5. Let it download the client, libraries, assets, native libraries, and (optionally) the matching Mojang Java runtime.
+
+The default Java data folder is `%APPDATA%\\.luacraft\\java`. This is only the Java Edition installation tree; Bedrock is kept separate. The installer does not yet install mod loaders or launch the game. Microsoft sign-in and the Play flow are separate upcoming features. See [Windows installer guide](installer/README.md).
 
 ## FCL-inspired project organization
 
